@@ -15,3 +15,13 @@ copy.onclick = async () => {
     copy.textContent = 'Select Copy for the highlighted text'
   }
 }
+const share = document.querySelector('[data-share]')
+share.onclick = async () => {
+  const url = new URL('demo/#inbox/ravine', location.href).href
+  try {
+    await navigator.clipboard.writeText(url)
+    share.textContent = 'Demo link copied'
+  } catch {
+    window.prompt('Copy the demo link', url)
+  }
+}

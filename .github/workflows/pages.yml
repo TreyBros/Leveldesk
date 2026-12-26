@@ -1,8 +1,17 @@
 name: Publish demo
 on:
   workflow_dispatch:
-  release:
-    types: [published]
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'web/**'
+      - 'demo/**'
+      - 'docs/share.png'
+      - 'tools/site.py'
+      - 'desk.py'
+      - 'leveldesk.py'
+      - '.github/workflows/pages.yml'
 permissions:
   contents: read
   pages: write

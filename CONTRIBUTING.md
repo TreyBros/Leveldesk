@@ -31,6 +31,6 @@ When reporting a bug, include the OS, Python version, exact command, expected be
 
 ## Installer and public demo
 
-Run `python3 tools/package.py` to build the standalone Python installer in dist and print its checksum. Run `python3 tools/site.py`, then `python3 -m http.server 8915 --bind 127.0.0.1 -d dist/public` to preview the website. The hosted demo uses only the fictional example with in-memory decisions. Test both the installed app and that browser flow if you change either data model. GitHub Pages deploys the site from a published release or manual workflow run.
+Run `python3 tools/package.py` to build the standalone Python installer in dist and print its checksum. Run `python3 tools/site.py`, then `python3 -m http.server 8915 --bind 127.0.0.1 -d dist/public` to preview the website. The hosted demo uses only the fictional example with in-memory decisions. Test both the installed app and that browser flow if you change either data model. GitHub Pages deploys changes to the demo from main. To refresh it manually, run the Publish demo workflow against main. Release tags are outside the deployment policy.
 
 The dashboard has no analytics client. Maintainers can run `python3 tools/reach.py --traffic` with an authenticated GitHub CLI to see [release asset downloads](https://docs.github.com/en/rest/releases/assets) and [recent repository traffic](https://docs.github.com/en/rest/metrics/traffic). The installer and full ZIP counts can overlap. Git clones and automatic source archives do not enter the asset total.

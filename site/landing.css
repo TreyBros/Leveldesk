@@ -332,3 +332,16 @@ footer {
     border-radius: 0 0 12px 12px;
   }
 }
+.share {
+  padding: 12px 15px;
+  margin: 0;
+  border-radius: 9px;
+  background: #20272a;
+  color: var(--lime);
+  border: 1px solid var(--line);
+  font: inherit;
+  cursor: pointer;
+}
+.share:hover {
+  border-color: var(--lime);
+}
