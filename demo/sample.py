@@ -17,7 +17,7 @@ def setup(folder):
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp)
         example = Desk(path)
-        example.save(dict(schema=1, items=[], releases=[]))
+        example.save(dict(schema=1, proof="image", items=[], releases=[]))
 
         def add(
             key,
@@ -155,6 +155,7 @@ def setup(folder):
             track="none",
             release="Warmer light makes the valley route easier to see.",
         )
+        example.act(dict(action="proof",expected="image",mode="video"))
         example.act(
             dict(
                 id="ravine",

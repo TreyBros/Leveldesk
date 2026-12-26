@@ -62,6 +62,8 @@ class Installer(Sandbox):
             "Welcome",
             "--summary",
             "Reach the goal",
+            "--media",
+            str(HERE / "demo/crossing.mp4"),
         ]
         self.assertEqual(self.cli(*args).returncode, 0)
         self.assertNotEqual(self.cli(*args).returncode, 0)
@@ -122,11 +124,11 @@ class Reviews(Sandbox):
                 note="Revision" if rev else "",
                 data={"title": "Start", "summary": "Find the map", **data},
             ),
-            proof,
+            proof or HERE / "demo/crossing.mp4",
         )
 
     def test_history_evidence_and_conflicts(self):
-        old = self.submit(proof=HERE / "demo/scene0.png")
+        old = self.submit(proof=HERE / "demo/scene0.png", stage="plan")
         self.db.act(
             dict(
                 id="first",

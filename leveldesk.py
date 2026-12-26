@@ -8,13 +8,25 @@ import mimetypes
 import re
 import secrets
 import sys
+import tempfile
+from capture import capture, FORMATS
 import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from desk import Conflict, Desk, asset, draft, inspect_project, local, sha, view
+from desk import (
+    proof_mode,
+    Conflict,
+    Desk,
+    asset,
+    draft,
+    inspect_project,
+    local,
+    sha,
+    view,
+)
 
 HERE = Path(__file__).resolve().parent
 INSTALLED = HERE.name == ".leveldesk" and (HERE / "installed.json").is_file()
@@ -41,7 +53,12 @@ def workspace():
 def snapshot(db):
     data = db.read()
     cards = [view(i) for i in data["items"]]
-    return dict(cards=cards, draft=draft(data), releases=data["releases"])
+    return dict(
+        proof=proof_mode(data),
+        cards=cards,
+        draft=draft(data),
+        releases=data["releases"],
+    )
 
 
 def audit(db):
@@ -204,6 +221,7 @@ def handler(db, project, token, signature):
                     "decision",
                     "note",
                     "archive",
+                    "proof",
                 ):
                     raise ValueError("Invalid action")
                 if q["action"] == "submit" and (
@@ -273,6 +291,7 @@ def cli():
         arg.add_argument("--port", type=int, default=PORT)
     for k in ["status", "feedback", "journey", "notes", "doctor", "scan"]:
         cmds.add_parser(k)
+    cmds.add_parser("proof", help="Show the current project capture requirement")
     arg = cmds.add_parser("show")
     arg.add_argument("id")
     sub = cmds.add_parser(
@@ -291,7 +310,28 @@ def cli():
     sub.add_argument("--order", type=int)
     sub.add_argument("--stage", choices=["built", "plan"])
     sub.add_argument("--requires", nargs="*")
-    sub.add_argument("--media", type=Path)
+    source = sub.add_mutually_exclusive_group()
+    source.add_argument(
+        "--media", type=Path, help="Existing capture in the selected format"
+    )
+    source.add_argument(
+        "--url", help="Record a trusted local web game replay with Playwright"
+    )
+    source.add_argument(
+        "--frames", type=Path, help="Rendered game folder of ordered PNGs"
+    )
+    source.add_argument(
+        "--blocked", help="Explain why this build cannot be captured yet"
+    )
+    sub.add_argument(
+        "--seconds",
+        type=float,
+        default=6,
+        help="Web recording duration or screenshot time (1–60)",
+    )
+    sub.add_argument(
+        "--fps", type=int, default=30, help="Frame rate of the PNG sequence"
+    )
     sub.add_argument("--addresses", type=int, nargs="+")
     args = p.parse_args()
     if args.cmd == "attach":
@@ -327,22 +367,51 @@ def cli():
         return
     data = snapshot(db)
     cards = data["cards"]
+    if args.cmd == "proof":
+        print(
+            json.dumps(
+                dict(
+                    mode=data["proof"],
+                    formats=FORMATS[data["proof"]],
+                    description="Capture current gameplay and describe the visible result. Use --url, --frames or --media. If unavailable use --blocked with the reason.",
+                )
+            )
+        )
+        return
     if args.cmd == "submit":
         q = vars(args).copy()
-        for key in ("cmd", "id", "rev", "note", "media", "addresses"):
+        for key in (
+            "cmd",
+            "id",
+            "rev",
+            "note",
+            "media",
+            "url",
+            "frames",
+            "seconds",
+            "fps",
+            "blocked",
+            "addresses",
+        ):
             q.pop(key)
-        item = db.act(
-            dict(
-                action="submit",
-                id=args.id,
-                rev=args.rev,
-                note=args.note or "",
-                addresses=args.addresses or [],
-                data={k: v for k, v in q.items() if v is not None},
-            ),
-            args.media,
+        request = dict(
+            expected=data["proof"],
+            blocked=args.blocked or "",
+            action="submit",
+            id=args.id,
+            rev=args.rev,
+            note=args.note or "",
+            addresses=args.addresses or [],
+            data={k: v for k, v in q.items() if v is not None},
         )
-        print(item["id"], "revision", item["rev"], "· pending review")
+        with tempfile.TemporaryDirectory() as work:
+            item = db.act(request, capture(args, data["proof"], Path(work)))
+        print(
+            item["id"],
+            "revision",
+            item["rev"],
+            "· proof needed" if item["blocked"] else "· pending review",
+        )
         print(f"http://127.0.0.1:{PORT}/#inbox/{item['id']}")
         return
     if args.cmd == "show":
@@ -360,7 +429,9 @@ def cli():
                 (c for c in cards if c["track"] != "none"), key=lambda v: v["order"]
             )
         if args.cmd == "feedback":
-            cards = [c for c in cards if c["open"] or c["state"] == "changes"]
+            cards = [
+                c for c in cards if c["open"] or c["state"] == "changes" or c["blocked"]
+            ]
         result = [{k: v for k, v in c.items() if k != "events"} for c in cards]
     print(json.dumps(result, indent=2, ensure_ascii=False))
 

@@ -55,6 +55,7 @@ def build(output):
     for src in [
         "web/mark.svg",
         "demo/crossing.mp4",
+        "docs/proof.mp4",
         "demo/scene0.png",
         "docs/share.png",
     ]:

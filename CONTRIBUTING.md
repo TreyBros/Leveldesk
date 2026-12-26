@@ -17,6 +17,9 @@ The optional browser integration check uses Node.js, Playwright and a local Chro
 tools_dir="$(mktemp -d)"
 npm install --prefix "$tools_dir" playwright
 NODE_PATH="$tools_dir/node_modules" node tests/browser.cjs
+python3 tools/package.py
+"$tools_dir/node_modules/.bin/playwright" install chromium
+NODE_PATH="$tools_dir/node_modules" node tests/capture.cjs
 ```
 
 The browser test installs Leveldesk into a temporary Unreal-style folder and uses real HTTP, a CLI submission, live refresh, video playback, timed feedback, archive actions and several screen widths. It closes its temporary server afterward. It does not require a real engine.

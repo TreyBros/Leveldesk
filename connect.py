@@ -12,7 +12,11 @@ GUIDE = f"""{START}
 ## Leveldesk
 
 For player-facing work use the leveldesk-review skill. Run `python3 .leveldesk/leveldesk.py status`
-before starting and submit the result with checks and a player-facing note on the same ID.
+and `python3 .leveldesk/leveldesk.py proof` before starting. For every visible build or fix,
+capture fresh gameplay automatically in the selected format. Submit on the same ID with checks
+and a description. Use --url for a local browser replay, --frames for engine PNG sequences,
+or --media for engine recordings. If blocked, report why with --blocked. Never switch modes,
+recycle footage or mark feedback resolved without evidence.
 For progression, use leveldesk-journey. For release notes, use leveldesk-release.
 Read the installed skills under `.leveldesk/skills/` if your client does not discover them.
 Open the dashboard with `python3 .leveldesk/leveldesk.py open`.
@@ -86,6 +90,8 @@ def connect(root, dry=False, agents="both"):
     for name in [
         "leveldesk.py",
         "desk.py",
+        "capture.py",
+        "record.cjs",
         "GUIDE.md",
         "LICENSE",
         ".gdignore",

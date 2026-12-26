@@ -20,6 +20,9 @@ const icons = {
   refresh: 'M3 10a9 9 0 0 1 16-4l2 3m0-6v6h-6m6 5a9 9 0 0 1-16 4l-2-3m0 6v-6h6',
   check: 'm4 12 5 5L20 6',
   link: 'M9 14l6-6M8 10l-3 3a4 4 0 0 0 6 6l3-3m-4-8 3-3a4 4 0 0 1 6 6l-3 3',
+  video:
+    'M4 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2 M16 10l6-4v12l-6-4',
+  image: 'M3 3h18v18H3z M3 17l6-6 4 4 3-3 5 5 M15 7h1v1h-1z',
   play: 'M7 3v18l14-9z',
   plus: 'M12 4v16M4 12h16',
   sound: 'M4 9v6h4l5 5V4L8 9zM17 7q5 5 0 10',
@@ -72,7 +75,11 @@ const label = (c) =>
   '<span class="tag ' +
   c.state +
   '">' +
-  (c.state === 'pending' && c.version > 1 ? 'Updated' : states[c.state]) +
+  (c.blocked && c.state !== 'discarded'
+    ? 'Proof needed'
+    : c.state === 'pending' && c.version > 1
+      ? 'Updated'
+      : states[c.state]) +
   '</span>'
 const btn = (action, txt, cls = '') =>
   '<button type="button" class="' +
@@ -218,6 +225,9 @@ function entry(e, n, c, detail = false) {
     '</div><small>' +
     when(e.at) +
     '</small></div>' +
+    (e.blocked
+      ? '<p class="missing">Capture blocked · ' + esc(e.blocked) + '</p>'
+      : '') +
     (e.note ? '<p>' + esc(e.note) + '</p>' : '') +
     (e.second != null
       ? btn('seek:' + e.version + ':' + e.second, '▶ ' + time(e.second))
@@ -267,11 +277,13 @@ function viewer(c) {
       '<div class="row">' +
       btn('note', icon('feedback') + ' Note') +
       btn('changes', 'Request edits') +
-      btn(
-        'approve',
-        'Approve ' + (c.stage === 'plan' ? 'idea' : ''),
-        'primary',
-      ) +
+      (c.blocked
+        ? ''
+        : btn(
+            'approve',
+            'Approve ' + (c.stage === 'plan' ? 'idea' : ''),
+            'primary',
+          )) +
       '</div>'
     : btn('note', 'Add note') + btn('reopen', 'Reopen review')
   const prev = c.events.filter((e) => e.kind === 'submit').at(-1)
@@ -290,15 +302,21 @@ function viewer(c) {
     '</h2>' +
     desc(c.summary) +
     '</div>' +
-    (c.media
-      ? media(c.media, true)
-      : '<div class="inset">' +
-        desc(
-          c.stage === 'plan'
-            ? 'Idea awaiting a prototype.'
-            : 'No recording attached to this version.',
-        ) +
-        '</div>') +
+    (c.blocked
+      ? '<div class="inset missing"><strong>' +
+        (c.proof === 'video' ? 'Video' : 'Screenshot') +
+        ' needed before approval</strong>' +
+        desc(c.blocked) +
+        '</div>'
+      : c.media
+        ? media(c.media, true)
+        : '<div class="inset">' +
+          desc(
+            c.stage === 'plan'
+              ? 'Idea awaiting a prototype.'
+              : 'No recording attached to this version.',
+          ) +
+          '</div>') +
     '<div class="actionsbar">' +
     actions +
     '</div>' +
@@ -375,7 +393,8 @@ function listView() {
     items = items.filter((c) =>
       filter === 'fixed'
         ? c.events.some((e) => e.addresses?.length)
-        : c.state !== 'discarded' && (c.open.length || c.state === 'changes'),
+        : c.state !== 'discarded' &&
+          (c.blocked || c.open.length || c.state === 'changes'),
     )
   }
   items = items.filter((c) =>
@@ -598,6 +617,7 @@ function render() {
     '</small></div>'
   $('#setup').innerHTML =
     icon('link') + (db.demo ? 'Connect project' : 'Agent setup')
+  updateProof(db.proof)
   $('#refresh').innerHTML = icon('refresh')
   $('#heading').textContent = names[tab]
   $('#count').textContent = ''
@@ -605,7 +625,8 @@ function render() {
     inbox: db.cards.filter((i) => i.state === 'pending').length,
     feedback: db.cards.filter(
       (i) =>
-        i.state !== 'discarded' && (i.state === 'changes' || i.open.length),
+        i.state !== 'discarded' &&
+        (i.blocked || i.state === 'changes' || i.open.length),
     ).length,
   }
   $('#nav').innerHTML = Object.keys(names)
@@ -671,6 +692,10 @@ function dialog(title, body, ok, callback) {
 }
 async function mutate(q, notice) {
   const result = await api('review', q)
+  if (q.action === 'proof') {
+    updateProof(result.proof)
+    return flash(notice)
+  }
   Object.assign(db, result)
   $('#banner').hidden = true
   if (q.action === 'decision' || q.action === 'submit') {
@@ -772,7 +797,54 @@ function setup() {
     () => navigator.clipboard.writeText(cmd),
   )
 }
+function updateProof(mode) {
+  db.proof = mode
+  $('#proof-mode').innerHTML =
+    icon(db.proof) + (db.proof === 'video' ? 'Video proof' : 'Screenshot proof')
+}
+function chooseProof() {
+  const expected = db.proof
+  const choice = (mode, title, detail) =>
+    '<label class="capture-option"><input type="radio" name="mode" value="' +
+    mode +
+    '" ' +
+    (mode === expected ? 'checked' : '') +
+    '>' +
+    icon(mode) +
+    '<span><strong>' +
+    title +
+    '</strong><small>' +
+    detail +
+    '</small></span></label>'
+  dialog(
+    'Gameplay proof',
+    desc(
+      'Choose what your coding agent captures for each new build and revision.',
+    ) +
+      choice(
+        'video',
+        'Video + description',
+        'Watch the action and leave feedback at an exact moment.',
+      ) +
+      choice(
+        'image',
+        'Screenshot + description',
+        'Review one frame of a layout, menu or visual change.',
+      ) +
+      '<small>Plans and previous reviews stay as they are. If capture fails, approval waits for fresh proof.</small>' +
+      (window.leveldeskPreview
+        ? '<small>This demo resets on reload.</small>'
+        : '<small>Web replays use Playwright. Game engines can supply frames or a recording. See GUIDE.md for setup.</small>'),
+    'Save preference',
+    (form) =>
+      mutate(
+        { action: 'proof', mode: form.get('mode'), expected },
+        'Proof preference saved',
+      ),
+  )
+}
 async function dispatch(a, button) {
+  if (a === 'proof') return chooseProof()
   if (a === 'close') return modal.close()
   if (a === 'setup') return setup()
   if (a === 'starter') {
@@ -844,7 +916,7 @@ async function dispatch(a, button) {
             ? 'Check prerequisites and explain the proposal before implementation.'
             : card.state === 'discarded'
               ? 'Explain the archived decision without reopening the card.'
-              : 'Check its dependencies, resolve requested feedback, verify the result, and submit evidence on that same ID. Leave the decision to me.')
+              : 'Check its dependencies, resolve requested feedback, verify the result and capture fresh gameplay. Run python3 .leveldesk/leveldesk.py proof and submit the requested format with a description on that same ID. Leave the decision to me.')
         : db.draft.map((x) => '• ' + x.text).join('\n')
     await navigator.clipboard.writeText(msg)
     return flash('Copied')
@@ -877,6 +949,7 @@ setInterval(async () => {
     const next = await api('board')
     if (modal.open) return
     token = next.token
+    if (db.proof !== next.proof) updateProof(next.proof)
     if (
       JSON.stringify([next.cards, next.releases]) ===
       JSON.stringify([db.cards, db.releases])

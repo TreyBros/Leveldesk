@@ -11,6 +11,8 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
+from capture import FORMATS, check_media
+
 MEDIA = {".png", ".webp", ".jpg", ".jpeg", ".mp4", ".webm", ".gif", ".wav", ".mp3"}
 KEY = re.compile(r"[a-z0-9][a-z0-9_-]{0,63}")
 ASSET = re.compile(r"[a-f0-9]{64}\.[a-z0-9]+")
@@ -146,6 +148,8 @@ def view(item):
         id=item["id"],
         rev=len(events),
         state=state,
+        proof=latest.get("proof"),
+        blocked=latest.get("blocked", ""),
         open=notes,
         version=latest["version"],
         updated=events[-1]["at"],
@@ -165,7 +169,15 @@ def draft(board):
     ]
 
 
+def proof_mode(board):
+    mode = board.get("proof", "video")
+    if mode not in FORMATS:
+        raise ValueError("Choose video or image proof")
+    return mode
+
+
 def validate(board):
+    proof_mode(board)
     if board["schema"] != 1:
         raise ValueError("Incompatible data format")
     index = {v["id"]: v for v in map(view, board["items"])}
@@ -240,6 +252,13 @@ class Desk:
 
     def _apply(self, data, q, proof):
         action = q["action"]
+        mode = proof_mode(data)
+        if action == "proof":
+            if q.get("expected") != mode:
+                raise Conflict("Proof setting changed. Refresh before saving.")
+            data["proof"] = q["mode"]
+            self.save(data)
+            return data["proof"]
         if action == "archive":
             tag = text(q["tag"], 64)
             if not tag or any(r["tag"] == tag for r in data["releases"]):
@@ -289,6 +308,25 @@ class Desk:
                 type(n) is not int or n not in valid for n in replies
             ):
                 raise ValueError("Reference only unanswered feedback numbers")
+            if q.get("expected", mode) != mode:
+                raise Conflict(
+                    "Proof setting changed. Check the new format before submitting."
+                )
+            blocked = text(q.get("blocked", ""), 500)
+            if fields["stage"] == "built":
+                if blocked and (proof or replies):
+                    raise ValueError(
+                        "A blocked build cannot attach proof or resolve feedback"
+                    )
+                if not blocked:
+                    if not proof:
+                        raise ValueError(
+                            f"Fresh {mode} proof required. Use --url, --frames, --media or --blocked with a reason."
+                        )
+                    check_media(Path(proof), mode)
+                event.update(proof=mode, blocked=blocked)
+            elif blocked:
+                raise ValueError("Plans do not require proof")
             fields["media"] = import_media(self.folder, proof) if proof else ""
             event.update(
                 version=old["version"] + 1 if old else 1, data=fields, addresses=replies
@@ -298,6 +336,8 @@ class Desk:
                 state = q["state"]
                 if state not in CHOICES:
                     raise ValueError("Unknown decision")
+                if state == "approved" and old["blocked"]:
+                    raise ValueError("Submit fresh proof before approval")
                 event.update(state=state)
             if (action == "note" or q.get("state") == "changes") and not event["note"]:
                 raise ValueError("Add feedback so the developer knows what to change")

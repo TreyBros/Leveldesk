@@ -874,3 +874,60 @@ dialog input[type='checkbox'] {
     margin-top: 15px;
   }
 }
+#proof-mode svg,
+.capture-option:has(:checked) svg {
+  color: var(--lime);
+}
+.capture-option {
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #41444e;
+  border-radius: 12px;
+  padding: 15px;
+  cursor: pointer;
+}
+.capture-option:has(:checked) {
+  background: #253023;
+  border-color: var(--lime);
+}
+.capture-option input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--lime);
+}
+.capture-option svg {
+  width: 22px;
+  height: 22px;
+}
+.capture-option strong {
+  color: var(--text);
+  font-size: 15px;
+}
+.capture-option small {
+  display: block;
+  margin-top: 4px;
+  line-height: 1.45;
+}
+.missing {
+  color: var(--gold);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 680px) {
+  header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  header .actions {
+    justify-content: space-between;
+  }
+  header .actions #proof-mode {
+    margin-right: auto;
+  }
+  header .actions button {
+    font-size: 13px;
+    padding: 8px;
+  }
+}

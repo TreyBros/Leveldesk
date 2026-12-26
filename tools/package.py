@@ -11,6 +11,8 @@ def build(dest):
     runtime = [
         "leveldesk.py",
         "desk.py",
+        "capture.py",
+        "record.cjs",
         "connect.py",
         "LICENSE",
         "GUIDE.md",

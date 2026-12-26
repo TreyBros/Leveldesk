@@ -7,7 +7,8 @@
     if (path === 'board') return structuredClone(board)
     const { id, rev, note = '', state, second } = action
     const at = new Date().toISOString()
-    if (action.action === 'submit') {
+    if (action.action === 'proof') board.proof = action.mode
+    else if (action.action === 'submit') {
       const data = {
         area: 'Gameplay',
         requires: [],

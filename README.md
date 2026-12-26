@@ -27,6 +27,19 @@ Try [Ravine crossing](https://treybros.github.io/Leveldesk/demo/#inbox/ravine). 
 
 [Open the full-size screenshot](docs/inbox.png) · [Play the sample clip](https://treybros.github.io/Leveldesk/crossing.mp4) · The browser demo resets on reload. No sign-in.
 
+## Get gameplay proof with each change
+
+**[Watch the 19-second walkthrough](https://treybros.github.io/Leveldesk/proof.mp4)** · [Try the setting](https://treybros.github.io/Leveldesk/demo/#inbox/ravine) · [Capture setup](GUIDE.md#gameplay-proof)
+
+Click **Video proof** at the top of the board. Your choice applies to future builds and revisions in that game.
+
+| Choose | What your agent brings back |
+| --- | --- |
+| **Video + description** · default | A gameplay clip you can pause and annotate at the exact moment something feels off |
+| **Screenshot + description** | A focused still and a plain-language explanation of what changed |
+
+Leveldesk can record a local web replay with Playwright, turn engine-rendered PNGs into an MP4 with FFmpeg, or use an existing test recording. If capture is blocked, the board shows why and waits for evidence before allowing approval. Ideas are still easy to log with text alone.
+
 ## Install
 
 ### Paste this into Codex or Claude Code
@@ -36,12 +49,12 @@ Open your game project and copy this prompt.
 ```text
 Set up Leveldesk in this game using https://github.com/TreyBros/Leveldesk/blob/main/INSTALL.md.
 Preview the changes, preserve existing instructions, install the project skills and run doctor.
-Use the source to propose my first playtest. Open the board and leave approvals to me.
+Check the proof setting and identify how to record this game. Propose my first playtest. Open the board and leave approvals to me.
 ```
 
 ### Or download one file
 
-Get **[leveldesk.pyz](https://github.com/TreyBros/Leveldesk/releases/latest/download/leveldesk.pyz)** and run one command from your game folder. You need Python 3.9+ and a browser. There are no runtime packages to install.
+Get **[leveldesk.pyz](https://github.com/TreyBros/Leveldesk/releases/latest/download/leveldesk.pyz)** and run one command from your game folder. You need Python 3.9+ and a browser. The dashboard needs no additional packages. Automatic capture tools depend on your game.
 
 **macOS or Linux**
 
@@ -85,7 +98,7 @@ Run `python3 leveldesk.py open` inside the starter to explore a separate demo. Y
 
 **Player journey** puts levels, tutorials and optional routes in play order. Follow prerequisites in either direction. **Project files** inventories scenes, code, art, audio and recent Git history. **All changes** keeps approved ideas separate from finished builds.
 
-The agent works when you invoke it. You or your agent provide the recordings. Leveldesk watches for saved revisions while the dashboard is open. It never starts an AI service, runs your game, records your screen or publishes a build.
+The agent works when you invoke it. The dashboard picks up new revisions while open. Capture runs only on request from the CLI and never records your desktop or microphone. [Upgrade an existing project](INSTALL.md) by rerunning the latest installer with the same agent selection after stopping the dashboard.
 
 ## Bring your own engine
 

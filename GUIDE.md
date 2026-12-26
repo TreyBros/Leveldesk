@@ -31,7 +31,35 @@ After implementing and checking the change, read `show first-step`. If the owner
 python3 .leveldesk/leveldesk.py submit first-step --rev 2 --stage built --note "Added gamepad prompts too." --addresses 2 --checks "Keyboard verified. Controller pending." --release "Movement hints now follow your input device." --media captures/movement.mp4
 ```
 
-Use real evidence and accurate checks. With no new recording, omit the media flag and report the gap. All earlier versions are retained. The media copy is named by content. Browser playback depends on supported codecs. MP4 with H.264 is a good starting point. No capture service runs in the background.
+## Gameplay proof
+
+Choose **Video proof** in the dashboard header. **Video + description** is the default. **Screenshot + description** is useful for menus and still artwork. Save the choice once per game. Other sessions pick it up on refresh. Existing evidence, approvals and plans stay intact. New builds require proof. The agent reads the current choice with `python3 .leveldesk/leveldesk.py proof`.
+
+### Browser games
+
+Use a trusted local replay that starts the action on page load. With Node.js and Playwright available to the project, one command records and submits the result. To add the optional tools in an npm project, run `npm install -D playwright` and `npx playwright install chromium`. These commands install dependencies. Use the project's package manager and permissions.
+
+```sh
+python3 .leveldesk/leveldesk.py submit jump --rev 0 --title "Late jump" --summary "Watch the courier jump just past the ledge." --url http://127.0.0.1:5173/replay/jump --seconds 6
+```
+
+The URL must point to a running game. The recorder opens a separate 1280 × 720 Chromium page, limits page requests to the replay origin and captures a silent WebM or a PNG. The time is measured after load, between 1 and 60 seconds. Video can include loading. For interactive tests, external assets or other screen sizes, use the project's own recorder with `--media`.
+
+### Native games and rendered frames
+
+Use an existing test scene that plays through the action. For example, a Godot 4 project with a self-running replay scene can render six seconds of gameplay from the game root. Use a fresh output folder each time and the same rate for both commands.
+
+```sh
+mkdir jump-take
+godot --path . --write-movie jump-take/frame.png --fixed-fps 30 --quit-after 180 res://tests/jump_replay.tscn
+python3 .leveldesk/leveldesk.py submit jump --rev 0 --title "Late jump" --summary "Watch for the landing dust." --frames jump-take --fps 30
+```
+
+Any engine can supply an alphabetically ordered sequence of zero-padded PNGs at one resolution. Video needs at least one second of frames and FFmpeg with libx264 on PATH. Leveldesk encodes a silent H.264 MP4. Screenshot mode takes the middle PNG without FFmpeg. For another frame or to retain audio, use `--media` with the actual capture.
+
+### Existing captures and missing proof
+
+Attach one MP4 or WebM for video, or PNG, JPEG or WebP for screenshots. Leveldesk checks file headers and uses ffprobe when available. Review the result for content, privacy and browser compatibility. Earlier versions keep their evidence. If a take fails, retry with the same revision after checking `show ID`. To log a genuine blocker, replace the capture arguments with `--blocked "Explain the cause and next step"`. This leaves feedback open and disables approval until a new submission supplies proof. Plans are exempt. Nothing records in the background.
 
 ## How the views fit together
 
