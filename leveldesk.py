@@ -51,15 +51,16 @@ def audit(db):
             name = e.get("data", {}).get("media")
             if name and sha(asset(db.folder, name)) != name.split(".")[0]:
                 raise ValueError("Media mismatch for " + i["id"])
-    if INSTALLED:
-        cfg = json.loads((FOLDER / "installed.json").read_text(encoding="utf8"))
+    if db.folder.name == ".leveldesk":
+        root = db.folder.parent
+        cfg = json.loads((db.folder / "installed.json").read_text(encoding="utf8"))
         for key, digest in cfg["files"].items():
-            p = ROOT / key
-            if ROOT not in p.resolve().parents or sha(p) != digest:
+            p = root / key
+            if root not in p.resolve().parents or sha(p) != digest:
                 raise ValueError("Changed or missing file " + key)
         for kind, n in [("codex", "AGENTS.md"), ("claude", "CLAUDE.md")]:
             if cfg["agents"] in ("both", kind) and "<!-- leveldesk:start -->" not in (
-                ROOT / n
+                root / n
             ).read_text(encoding="utf8"):
                 raise ValueError("Missing integration in " + n)
     return len(data["items"])

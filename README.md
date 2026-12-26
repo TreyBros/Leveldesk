@@ -1,74 +1,114 @@
+<p align="center">
+  <a href="https://treybros.github.io/Leveldesk/"><img src="docs/banner.png" width="100%" alt="Leveldesk · Playtest with your coding agent · RootBros Gaming"></a>
+</p>
+
+<p align="center">
+  <strong><a href="https://treybros.github.io/Leveldesk/demo/">Try the live demo</a></strong> &nbsp; · &nbsp;
+  <strong><a href="https://github.com/TreyBros/Leveldesk/releases/latest/download/leveldesk.pyz">Download the installer</a></strong> &nbsp; · &nbsp;
+  <a href="#install">Set up with your agent</a> &nbsp; · &nbsp;
+  <a href="GUIDE.md">Field guide</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/TreyBros/Leveldesk/actions/workflows/checks.yml"><img alt="Starter checks" src="https://github.com/TreyBros/Leveldesk/actions/workflows/checks.yml/badge.svg"></a>
+  <a href="https://github.com/TreyBros/Leveldesk/releases"><img alt="GitHub release downloads" src="https://img.shields.io/github/downloads/TreyBros/Leveldesk/total?color=c4f879&amp;label=release%20downloads"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-c4f879"></a>
+</p>
+
 # Leveldesk
 
-**A local playtest desk for games built with coding agents.**
+**A local playtest dashboard for game developers working with AI coding agents.** Watch a gameplay clip, pin feedback to a timestamp and compare the next take. Each change keeps its recordings, decisions and test results together, even when you switch agents.
 
-Your agent makes a change. You watch the recording, pause on the awkward frame, and request an edit. The agent picks up that exact note and submits a new version on the same card. You can compare both takes before approving the change.
+## The jump passes every test. It still feels wrong.
 
-![Leveldesk review inbox with a pixel-art platforming clip, a queue of improvements and review controls](docs/inbox.png)
+Try [Ravine crossing](https://treybros.github.io/Leveldesk/demo/#inbox/ravine). Pause as the courier lands, choose **Request edits**, and type *“Hold the landing for a beat.”* Open Feedback and click the timestamp. You’re back at the exact moment you meant.
 
-## Try it in a minute
+[![A playtest in Leveldesk. The reviewer pauses a jump at 3.7 seconds, requests an edit and finds the time-stamped note in Feedback.](docs/review.gif)](https://treybros.github.io/Leveldesk/demo/#inbox/ravine)
 
-Download or clone Leveldesk into its own folder beside your game. You need Python 3.9 or newer and a modern browser. No package installation, account or API key is required.
+[Open the full-size screenshot](docs/inbox.png) · [Play the sample clip](https://treybros.github.io/Leveldesk/crossing.mp4) · The browser demo resets on reload. No sign-in.
 
-On macOS, double-click **Open Leveldesk.command**. Windows users with the Python launcher can open **Open Leveldesk.cmd**. From a terminal inside Leveldesk, run
+## Install
 
-```sh
-python3 leveldesk.py open
+### Paste this into Codex or Claude Code
+
+Open your game project and copy this prompt.
+
+```text
+Set up Leveldesk in this game using https://github.com/TreyBros/Leveldesk/blob/main/INSTALL.md.
+Preview the changes, preserve existing instructions, install the project skills and run doctor.
+Use the source to propose my first playtest. Open the board and leave approvals to me.
 ```
 
-Play **Ravine crossing** and pause near 3.65 seconds. Choose **Request edits**, add a note and open **Feedback**. Try **Completed fixes** to find a response from the sample project. This is a scripted demonstration with fictional review history. Only the starter’s local `.playground` changes. Your game starts empty.
+### Or download one file
 
-## Connect a game
+Get **[leveldesk.pyz](https://github.com/TreyBros/Leveldesk/releases/latest/download/leveldesk.pyz)** and run one command from your game folder. You need Python 3.9+ and a browser. There are no runtime packages to install.
 
-On macOS, double-click **Connect a Game.command** and select the game root. It shows the planned files first. Or run the following command from Leveldesk, replacing the path with a trusted local folder.
+**macOS or Linux**
 
 ```sh
+python3 ~/Downloads/leveldesk.pyz .
+```
+
+**Windows PowerShell**
+
+```powershell
+py -3 "$HOME\Downloads\leveldesk.pyz" .
+```
+
+That dot means the current folder. Substitute a game path if you prefer. Add `--dry-run` to inspect the file list first. The installer checks for collisions, sets up the workspace, verifies it and opens the dashboard. Restart any existing coding agent session to pick up the new skills.
+
+<details>
+<summary><strong>Prefer the full starter, a Mac folder picker or a local demo?</strong></summary>
+
+Download and unpack [Leveldesk.zip](https://github.com/TreyBros/Leveldesk/releases/latest/download/Leveldesk.zip). On macOS, **Connect a Game.command** opens a folder picker. **Open Leveldesk.command** and **Open Leveldesk.cmd** start the demo on macOS and Windows respectively.
+
+From source, run the following commands with the game path adjusted to your project.
+
+```sh
+git clone https://github.com/TreyBros/Leveldesk.git
+cd Leveldesk
 python3 leveldesk.py attach "../My Game"
 ```
 
-Windows users can substitute `py -3` for `python3`. Add `--dry-run` to see the file list without writing. Use `--no-open` in noninteractive setup. The default includes Codex and Claude Code instructions. Choose `--agents codex`, `--agents claude` or `--agents none` to restrict integration.
+Run `python3 leveldesk.py open` inside the starter to explore a separate demo. Your game gets a clean board. [Installation and upgrades](INSTALL.md)
 
-Attach installs an independent copy, checks for collisions, identifies common game projects and opens the dashboard on loopback. Keep that terminal open while reviewing. Run `python3 .leveldesk/leveldesk.py open` from the game to reconnect later. You can move or delete the starter after installation.
+</details>
 
-### Give your agent a first task
+## What happens after installation?
 
-Start a fresh agent session in the game root so it reads the new project instructions. Paste this prompt.
+| You | Your coding agent | Leveldesk |
+| --- | --- | --- |
+| Describe a change | Maps the player experience and submits an idea | Puts it in **Review inbox** |
+| Ask for a build | Implements it, runs checks and attaches evidence | Preserves each take and its test notes |
+| Flag a moment | Reads the timestamp, fixes it and links its response | Moves addressed notes to **Completed fixes** |
+| Approve the result | Checks release coverage when asked | Adds the player note to a draft you can archive |
 
-> Read the Leveldesk instructions. Trace the first five minutes of my game from the source. Identify three player moments worth testing, put them in play order with their real prerequisites, and submit them as plans. Flag anything you could not verify. Open the dashboard and wait for my feedback before changing the game.
+**Player journey** puts levels, tutorials and optional routes in play order. Follow prerequisites in either direction. **Project files** inventories scenes, code, art, audio and recent Git history. **All changes** keeps approved ideas separate from finished builds.
 
-Once you choose a change, ask your agent to build it, test it and attach current evidence on the same ID. When you request edits, use **Copy agent brief** on the card or ask the agent to read open feedback. The dashboard detects submissions while open. The agent runs when you invoke it. Leveldesk does not run an AI service, record your screen, or change game logic by itself.
+The agent works when you invoke it. You or your agent provide the recordings. Leveldesk watches for saved revisions while the dashboard is open. It never starts an AI service, runs your game, records your screen or publishes a build.
 
-## What travels with your game
+## Bring your own engine
 
-| Component | Purpose |
+The installer recognizes project markers for Godot, Unity, Unreal, GameMaker, Defold, LÖVE and web games. Other projects use the same review workflow with a Custom label. Engine detection reads local files. It does not install an engine plugin.
+
+| Project skill | Ask your agent |
 | --- | --- |
-| Review inbox | Watch recordings, inspect proposals, approve, discard or request edits. Decisions leave the inbox. |
-| Feedback | Pin a note to a video or audio timestamp. Link fixes to specific comments and preserve older evidence. |
-| Player journey | Switch between required and optional paths. See prerequisites, unlock rules, outcomes and reverse links. |
-| All changes and Activity | Revisit built work, approved ideas, requests and discarded cards. Reopen a decision without erasing it. |
-| Project files | Inspect a local inventory of scenes, code, art, audio and recent Git commit subjects. |
-| Release notes | Collect approved player notes, copy the draft and preserve a snapshot for each release. Publishing is separate. |
+| [Review](skills/leveldesk-review/SKILL.md) | “Read my feedback and show the fix on the same card.” |
+| [Journey](skills/leveldesk-journey/SKILL.md) | “Walk through the tutorial and find anything a new player can’t unlock yet.” |
+| [Release](skills/leveldesk-release/SKILL.md) | “Compare the approved changes with the release branch. What did we miss?” |
 
-The scanner recognizes common Godot, Unity, Unreal, GameMaker, Defold, LÖVE and web project markers in the selected root. Other engines use the same workflow with a Custom label. The scanner cannot determine which scenes a player can reach. The developer or agent supplies the journey, checks and evidence.
+Other tools can use the [same CLI](GUIDE.md). To reopen the dashboard later, run `python3 .leveldesk/leveldesk.py open` from the game.
 
-### Agent skills
+## What stays on your machine?
 
-- [leveldesk-review](skills/leveldesk-review/SKILL.md) handles ideas, evidence, revisions and feedback receipts.
-- [leveldesk-journey](skills/leveldesk-journey/SKILL.md) maps paths, prerequisites, skips and existing saves.
-- [leveldesk-release](skills/leveldesk-release/SKILL.md) reconciles approvals, missing tests and release drafts.
+The app runs on loopback. Review data lives in `.leveldesk/board.json` and `.leveldesk/media/`. The installer adds marked instructions to AGENTS.md and CLAUDE.md and skills under `.agents/` and `.claude/` for selected clients. No global configuration or Git hooks change.
 
-Other assistants can read these files directly and use the same [documented CLI](GUIDE.md).
+Review private notes and footage before committing or sharing. Keep the workspace out of exported games. Your agent’s own data settings still apply. Leveldesk has no usage telemetry or hosted sync. The download badge counts GitHub release files, which can include repeat downloads.
 
-### Files and privacy
+## From RootBros Gaming
 
-The installer creates `.leveldesk/` for the app, board, guide, license, media and installation manifest. It adds three project skills to each selected client’s discovery folder and a marked block to the corresponding AGENTS.md or CLAUDE.md. Existing instructions outside the block are preserved. It leaves global agent settings and Git hooks alone.
+I’m [Trey](https://github.com/TreyBros), an AI engineer with a passion for gaming. When I’m building a game, the question I keep coming back to is *“How does that feel when I play it?”* A passing test can tell me a jump works. Watching the landing helps me decide whether it feels right. I built Leveldesk to keep that decision in the developer’s hands.
 
-The browser talks to a local Python server. App data is stored as readable JSON with a media folder. Your coding assistant can read project files under its own settings. Check footage, tester names and private notes before sharing the repository. Keep the workspace out of game exports. Only connect trusted projects. This is a single-workspace tool, with no hosted accounts or cross-machine synchronization.
+**Leveldesk is an open-source tool from RootBros Gaming.** If it helps you ship a better game, star the project or [tell us what you’re building](https://github.com/TreyBros/Leveldesk/discussions). A short clip of a problem you solved would make our day.
 
-For updates, stop the server and rerun attach with the same agent selection. The installer checks managed files for edits before refreshing them and keeps the board and recordings. See the [guide](GUIDE.md) for disconnecting, port selection and the storage model.
-
-## Contributing
-
-Run `python3 -m unittest discover -s tests -v` and `python3 leveldesk.py doctor`. The standard tests run in temporary projects. Optional browser and demo-capture instructions are in [CONTRIBUTING.md](CONTRIBUTING.md).
-
-[MIT license](LICENSE)
+[Contribute](CONTRIBUTING.md) · [Report an issue](https://github.com/TreyBros/Leveldesk/issues/new) · [MIT license](LICENSE)

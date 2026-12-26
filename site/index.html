@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Leveldesk · Playtest with your coding agent</title>
+    <meta
+      name="description"
+      content="Pause a gameplay clip, pin a note to the frame, and give your coding agent a fix it can verify. A free local playtest desk from RootBros Gaming."
+    />
+    <meta
+      property="og:title"
+      content="Leveldesk · Give your coding agent the exact frame"
+    />
+    <meta
+      property="og:description"
+      content="Review gameplay, pin feedback and compare fixes in a local workspace. Try the interactive demo."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://treybros.github.io/Leveldesk/" />
+    <meta
+      property="og:image"
+      content="https://treybros.github.io/Leveldesk/share.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="landing.css" />
+    <script src="launch.js" defer></script>
+  </head>
+  <body>
+    <nav>
+      <a class="brand" href="./"
+        ><img src="mark.svg" width="42" height="42" alt="" />Leveldesk</a
+      >
+      <div>
+        <a href="https://github.com/TreyBros/Leveldesk">GitHub ↗</a
+        ><a class="btn small" href="#install">Get Leveldesk</a>
+      </div>
+    </nav>
+    <main>
+      <section class="hero">
+        <div class="intro">
+          <small>RootBros Gaming &nbsp; / &nbsp; Open source</small>
+          <h1>Show your agent <em>the exact jump.</em></h1>
+          <p>
+            Pause your gameplay clip, pin a note to the moment that feels off,
+            then compare the fix. Leveldesk keeps the conversation with the
+            footage.
+          </p>
+          <div class="links">
+            <a class="btn" href="demo/#inbox/ravine"
+              >Try the live demo <span>→</span></a
+            ><a href="#install">Install locally ↓</a>
+          </div>
+          <p class="muted">Free · Works with Codex and Claude Code</p>
+        </div>
+        <div class="stage">
+          <div class="screen">
+            <div class="bar"><b>Ravine crossing</b><span>Take 02</span></div>
+            <video
+              src="crossing.mp4"
+              poster="scene0.png"
+              aria-label="Scripted clip of a courier jumping between platforms at dusk"
+              muted
+              playsinline
+              loop
+              preload="metadata"
+              controls
+            ></video>
+          </div>
+          <div class="pin">
+            <div><span>00:03.7</span><b>Landing</b></div>
+            <p>
+              “Give the landing a beat. I want to feel the impact before I start
+              moving again.”
+            </p>
+          </div>
+        </div>
+      </section>
+      <section class="flow">
+        <div>
+          <small>01 &nbsp; Capture</small>
+          <h2>Watch a real take.</h2>
+          <p>
+            You or your agent attach a recording, screenshot or audio file.
+            Every revision keeps its own evidence.
+          </p>
+        </div>
+        <div>
+          <small>02 &nbsp; Review</small>
+          <h2>Point to the moment.</h2>
+          <p>
+            Request an edit at the playhead. Your agent reads that note through
+            the project CLI and checks its work.
+          </p>
+        </div>
+        <div>
+          <small>03 &nbsp; Decide</small>
+          <h2>Keep the good take.</h2>
+          <p>
+            Replay both versions. Approve the change when it feels right.
+            Player-facing notes collect in a release draft.
+          </p>
+        </div>
+      </section>
+      <section id="install">
+        <div>
+          <small>Quick start</small>
+          <h2>Bring your own game.</h2>
+          <p>
+            Open your game folder in your coding assistant and paste this
+            prompt. Leveldesk adds a local dashboard, review skills and project
+            instructions.
+          </p>
+          <button class="btn" data-copy="prompt">Copy agent prompt</button>
+        </div>
+        <pre id="prompt">
+Set up https://github.com/TreyBros/Leveldesk in this game using its latest release. Preview file changes, preserve my instructions, install and run doctor. Map the first playable moment as a proposal based on the source and open the board. Leave approvals to me.</pre>
+      </section>
+      <section class="manual">
+        <div>
+          <h2>Prefer a terminal?</h2>
+          <p>
+            Download the installer. From your game folder, run the command below
+            with Python 3.9 or newer. Use <code>py -3</code> on Windows.
+          </p>
+        </div>
+        <div>
+          <a
+            class="btn"
+            href="https://github.com/TreyBros/Leveldesk/releases/latest/download/leveldesk.pyz"
+            >↓ Download installer</a
+          >
+          <pre>python3 ~/Downloads/leveldesk.pyz .</pre>
+          <a href="https://github.com/TreyBros/Leveldesk#install"
+            >Setup guide and Windows command ↗</a
+          >
+        </div>
+      </section>
+      <section class="story">
+        <small>From the creator</small>
+        <h2>Why I built Leveldesk</h2>
+        <p>
+          I’m Trey, an AI engineer with a passion for gaming. I built Leveldesk
+          at RootBros Gaming to bring the playtest into the conversation with my
+          coding agent. A jump can pass every automated check and still feel
+          wrong. I wanted a way to point at that moment, see the next take and
+          decide for myself.
+        </p>
+        <a href="https://github.com/TreyBros/Leveldesk/issues/new"
+          >Tell us what you’re building ↗</a
+        >
+      </section>
+    </main>
+    <footer>
+      <span>RootBros Gaming · MIT</span
+      ><a href="https://github.com/TreyBros/Leveldesk"
+        >Star Leveldesk on GitHub ↗</a
+      >
+    </footer>
+  </body>
+</html>

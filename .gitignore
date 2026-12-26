@@ -5,3 +5,4 @@ __pycache__/
 .playground/
 dist/
 *.log
+.ruff_cache/

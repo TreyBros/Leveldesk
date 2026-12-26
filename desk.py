@@ -347,6 +347,11 @@ def inspect_project(root):
             and n.lower() not in skip
             and not (Path(folder) / n).is_symlink()
         )
+        if Path(folder) != root and {"leveldesk.py", "connect.py", "desk.py"} <= set(
+            names
+        ):
+            dirs[:] = []
+            continue
         for n in sorted(names):
             if n.startswith("."):
                 continue

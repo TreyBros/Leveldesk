@@ -67,7 +67,7 @@ const when = (t) =>
     minute: '2-digit',
   })
 const time = (t) =>
-  Math.floor(t / 60) + ':' + ('0' + Math.floor(t % 60)).slice(-2)
+  Math.floor(t / 60) + ':' + (t % 60).toFixed(1).padStart(4, '0')
 const label = (c) =>
   '<span class="tag ' +
   c.state +
@@ -97,6 +97,7 @@ function flash(s) {
   timer = setTimeout(() => ($('#alert').hidden = true), 3700)
 }
 async function api(path, body) {
+  if (window.leveldeskPreview) return window.leveldeskPreview(path, body)
   const r = await fetch(
     '/api/' + path,
     body
@@ -159,22 +160,20 @@ function thumb(c) {
   if (!c.media) return '<span class="thumb">' + icon('notes') + '</span>'
   if (/\.mp4|\.webm/.test(c.media))
     return (
-      '<video muted playsinline preload="metadata" class="thumb" src="/media/' +
+      '<video muted playsinline preload="metadata" class="thumb" src="media/' +
       c.media +
       '#t=0.6"></video>'
     )
   if (/\.mp3|\.wav/.test(c.media))
     return '<span class="thumb">' + icon('sound') + '</span>'
-  return (
-    '<img class="thumb" alt="" src="/media/' + c.media + '" loading="lazy">'
-  )
+  return '<img class="thumb" alt="" src="media/' + c.media + '" loading="lazy">'
 }
 function media(src, hold = false) {
-  const url = '/media/' + src
+  const url = 'media/' + src
   if (/\.(mp4|webm)$/.test(src)) {
     const cover =
       hold && db.demo && card?.events[0]?.data?.media?.endsWith('.png')
-        ? ' poster="/media/' + card.events[0].data.media + '"'
+        ? ' poster="media/' + card.events[0].data.media + '"'
         : ''
     return (
       '<div class="proof"><video controls playsinline preload="metadata"' +
@@ -432,12 +431,36 @@ function listView() {
               : 'Try another view or start an idea.',
         start,
       )
-  if (!db.cards.length)
-    detail = empty(
-      'Your first review',
-      'Add an idea here or ask your coding agent to submit a playable change. Open Agent setup for an example.',
-      start + btn('setup', 'Agent setup'),
+  if (!db.cards.length) {
+    const totals = Object.entries(project.files)
+      .filter(([, a]) => a.length)
+      .map(
+        ([k, a]) =>
+          '<span class="mini">' +
+          a.length +
+          ' ' +
+          esc(k.toLowerCase()) +
+          '</span>',
+      )
+      .join('')
+    return (
+      '<section class="first empty"><span class="tag approved">Workspace connected</span><h2>' +
+      esc(project.name) +
+      '</h2><div class="meta">' +
+      esc(project.engine) +
+      totals +
+      '</div><h3>What should the player feel first?</h3>' +
+      desc(
+        'Give the prompt below to your coding assistant. It can read this project, propose a short playtest and put each moment here for you to review.',
+      ) +
+      '<pre>' +
+      esc(firstPrompt) +
+      '</pre><div class="row">' +
+      btn('starter', 'Copy first prompt', 'primary') +
+      btn('idea', 'Add an idea yourself') +
+      '</div><small>Restart any agent session that was open during setup.</small></section>'
     )
+  }
   return (
     bar +
     '<div class="columns"><div class="list"><div class="filter"><input type="search" id="search" placeholder="Search changes or notes…" aria-label="Search changes" value="' +
@@ -722,7 +745,13 @@ function promptReview(a) {
       ),
   )
 }
+const firstPrompt =
+  'Use the installed Leveldesk skills. Trace the first five minutes of my game from source. Submit three linked playtest ideas in order, with real unlocks and anything you could not verify. If the game is new, propose the first playable interaction instead. Leave decisions to me and open Leveldesk.'
 function setup() {
+  if (window.leveldeskPreview) {
+    location.href = '../#install'
+    return
+  }
   const cmd = db.demo
     ? 'python3 leveldesk.py attach "/path/to/game"'
     : 'python3 .leveldesk/leveldesk.py status'
@@ -746,6 +775,10 @@ function setup() {
 async function dispatch(a, button) {
   if (a === 'close') return modal.close()
   if (a === 'setup') return setup()
+  if (a === 'starter') {
+    await navigator.clipboard.writeText(firstPrompt)
+    return flash('First prompt copied')
+  }
   if (a === 'refresh') return refresh()
   if (a === 'idea')
     return dialog(
@@ -839,7 +872,7 @@ window.onhashchange = () => {
   window.scrollTo(0, 0)
 }
 setInterval(async () => {
-  if (!db || document.hidden || modal.open) return
+  if (!db || document.hidden || modal.open || window.leveldeskPreview) return
   try {
     const next = await api('board')
     if (modal.open) return

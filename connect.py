@@ -38,9 +38,12 @@ def connect(root, dry=False, agents="both"):
         not root.is_dir()
         or root in (HERE, Path.home(), Path(root.anchor))
         or HERE in root.parents
-        or root in HERE.parents
+        or (HERE.parent == root and HERE.name.startswith("."))
+        or (root in HERE.parents and HERE.parent != root)
     ):
-        raise ValueError("Choose a separate game folder outside the starter")
+        raise ValueError(
+            "Choose the game root or place the Leveldesk kit directly inside it."
+        )
     folder = root / ".leveldesk"
 
     def safe(p):
@@ -139,4 +142,10 @@ def connect(root, dry=False, agents="both"):
     if not board.exists():
         write(board, '{"schema":1,"items":[],"releases":[]}\n')
     write(manifest, json.dumps(record, indent=2, sort_keys=True) + "\n")
-    print("Connected. Run python3 .leveldesk/leveldesk.py open from the game folder.")
+    from leveldesk import audit
+
+    audit(Desk(folder))
+    print(
+        "Connected and verified. Restart your coding assistant to load the project skills."
+    )
+    print("Reopen from the game folder with python3 .leveldesk/leveldesk.py open")
