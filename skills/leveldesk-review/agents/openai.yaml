@@ -1,0 +1,4 @@
+interface:
+  display_name: "Leveldesk review"
+  short_description: "Manage game review work in Leveldesk"
+  default_prompt: "Use $leveldesk-review for the connected game project."

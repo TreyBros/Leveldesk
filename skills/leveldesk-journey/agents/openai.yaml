@@ -1,0 +1,4 @@
+interface:
+  display_name: "Leveldesk journey"
+  short_description: "Manage game journey work in Leveldesk"
+  default_prompt: "Use $leveldesk-journey for the connected game project."

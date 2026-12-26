@@ -1,0 +1,4 @@
+interface:
+  display_name: "Leveldesk release"
+  short_description: "Manage game release work in Leveldesk"
+  default_prompt: "Use $leveldesk-release for the connected game project."

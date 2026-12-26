@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Leveldesk</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <div class="shell">
+      <aside>
+        <a class="logo" href="#inbox"
+          ><img src="/mark.svg" alt="" />Leveldesk</a
+        >
+        <div id="project"></div>
+        <div class="eyebrow">Workspace</div>
+        <nav id="nav"></nav>
+        <div class="bottom">
+          <button data-do="setup" id="setup">Connect a project</button
+          ><small class="online">Local workspace</small>
+        </div>
+      </aside>
+      <main>
+        <header>
+          <div class="heading">
+            <h1 id="heading">Review inbox</h1>
+            <span id="count"></span>
+          </div>
+          <div class="actions">
+            <button
+              data-do="refresh"
+              id="refresh"
+              aria-label="Refresh project"
+              title="Refresh project"
+            >
+              ↻</button
+            ><button data-do="idea" class="primary">＋ New idea</button>
+          </div>
+        </header>
+        <div id="banner" hidden></div>
+        <div id="page"></div>
+      </main>
+    </div>
+    <dialog id="modal"></dialog>
+    <div id="alert" role="status" hidden></div>
+  </body>
+</html>
