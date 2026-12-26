@@ -20,7 +20,7 @@ class QuickStart(unittest.TestCase):
                 self.assertFalse(
                     any(n.startswith(("demo/", ".playground/")) for n in z.namelist())
                 )
-            cmd = [sys.executable, str(kit), ".", "--no-open"]
+            cmd = [sys.executable, str(kit), ".", "--no-open", "--no-desktop"]
             subprocess.check_output(cmd + ["--dry-run"], cwd=game)
             self.assertEqual(list(game.iterdir()), [])
             subprocess.check_output(cmd, cwd=game)

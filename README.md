@@ -27,6 +27,14 @@ Try [Ravine crossing](https://treybros.github.io/Leveldesk/demo/#inbox/ravine). 
 
 [Open the full-size screenshot](docs/inbox.png) · [Play the sample clip](https://treybros.github.io/Leveldesk/crossing.mp4) · The browser demo resets on reload. No sign-in.
 
+## One Desktop launcher for all your games
+
+Open **Leveldesk Games** on your Desktop. Pick a project by name or folder, see what needs review and jump into the right board. On Mac and Windows **Connect game** opens a folder picker. Running the installer in another game also adds it to the library.
+
+**Switching coding assistants?** Open **Agent handoff**, choose a task and click **Copy agent brief**. Paste it into the next agent with access to the same game folder. It can read the current revision, unfinished work, dependencies and timestamped notes linked to their original clips. Checkpoints keep a place between sessions without creating a new build.
+
+[Watch the Desktop walkthrough](https://treybros.github.io/Leveldesk/games.mp4) · [See the game library](docs/games.png) · [Try the handoff queue](https://treybros.github.io/Leveldesk/demo/#handoff) · [Setup and privacy](GUIDE.md#game-library)
+
 ## Get gameplay proof with each change
 
 **[Watch the 19-second walkthrough](https://treybros.github.io/Leveldesk/proof.mp4)** · [Try the setting](https://treybros.github.io/Leveldesk/demo/#inbox/ravine) · [Capture setup](GUIDE.md#gameplay-proof)
@@ -68,7 +76,7 @@ python3 ~/Downloads/leveldesk.pyz .
 py -3 "$HOME\Downloads\leveldesk.pyz" .
 ```
 
-That dot means the current folder. Substitute a game path if you prefer. Add `--dry-run` to inspect the file list first. The installer checks for collisions, sets up the workspace, verifies it and opens the dashboard. Restart any existing coding agent session to pick up the new skills.
+That dot means the current folder. Substitute a game path if you prefer. Add `--dry-run` to inspect the file list first. The installer checks for collisions, sets up the workspace, verifies it and opens the dashboard. Add `--no-desktop` to skip the shortcut and local game registry. Restart any existing coding agent session to pick up the new skills.
 
 <details>
 <summary><strong>Prefer the full starter, a Mac folder picker or a local demo?</strong></summary>
@@ -114,7 +122,7 @@ Other tools can use the [same CLI](GUIDE.md). To reopen the dashboard later, run
 
 ## What stays on your machine?
 
-The app runs on loopback. Review data lives in `.leveldesk/board.json` and `.leveldesk/media/`. The installer adds marked instructions to AGENTS.md and CLAUDE.md and skills under `.agents/` and `.claude/` for selected clients. No global configuration or Git hooks change.
+The app runs on loopback. Review data lives in `.leveldesk/board.json` and `.leveldesk/media/`. The installer adds marked instructions to AGENTS.md and CLAUDE.md and skills under `.agents/` and `.claude/` for selected clients. Your game list and shared launcher live under `~/.leveldesk`. Global agent configuration and Git hooks stay untouched.
 
 Review private notes and footage before committing or sharing. Keep the workspace out of exported games. Your agent’s own data settings still apply. Leveldesk has no usage telemetry or hosted sync. The download badge counts GitHub release files, which can include repeat downloads.
 

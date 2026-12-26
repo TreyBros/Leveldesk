@@ -29,7 +29,12 @@ let browser
     const install = () =>
       execFileSync(
         python,
-        [path.join(root, 'dist/leveldesk.pyz'), '.', '--no-open'],
+        [
+          path.join(root, 'dist/leveldesk.pyz'),
+          '.',
+          '--no-open',
+          '--no-desktop',
+        ],
         { cwd: game },
       )
     install()

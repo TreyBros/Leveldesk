@@ -52,7 +52,11 @@ def workspace():
 
 def snapshot(db):
     data = db.read()
+    from handoff import reason
+
     cards = [view(i) for i in data["items"]]
+    for c in cards:
+        c["handoff"] = reason(c)
     return dict(
         proof=proof_mode(data),
         cards=cards,
@@ -83,7 +87,7 @@ def audit(db):
     return len(data["items"])
 
 
-def handler(db, project, token, signature):
+def handler(db, project, token, signature, hub=False):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
@@ -119,7 +123,21 @@ def handler(db, project, token, signature):
                 self.reply(403, {"error": "Open the local dashboard to continue"})
             return ok
 
+        def route(self):
+            path = urlsplit(self.path).path
+            self.current = db
+            if hub and path.startswith("/g/"):
+                import games
+
+                match = re.fullmatch(r"/g/([0-9a-f]{20})(/.*)", path)
+                if not match:
+                    raise ValueError("Unknown game")
+                self.current = games.board(match[1])
+                return match[2]
+            return path
+
         def stream(self, name):
+            db = self.current
             if not any(
                 e.get("data", {}).get("media") == name
                 for i in db.read()["items"]
@@ -172,19 +190,56 @@ def handler(db, project, token, signature):
             if not self.allowed():
                 return
             try:
-                path = urlsplit(self.path).path
+                path = self.route()
+                if hub and not self.current:
+                    import games
+
+                    if path == "/api/games":
+                        return self.reply(
+                            200,
+                            dict(
+                                games=games.library(),
+                                version=games.VERSION,
+                                token=token,
+                                canPick=sys.platform in ("darwin", "win32"),
+                            ),
+                        )
+                    if path == "/":
+                        path = "/games.html"
+                    if path not in (
+                        "/games.html",
+                        "/games.js",
+                        "/style.css",
+                        "/mark.svg",
+                        "/api/id",
+                    ):
+                        return self.reply(404, {})
                 if path == "/api/id":
                     return self.reply(200, dict(id=signature))
                 if path == "/api/board":
                     return self.reply(
-                        200, dict(snapshot(db), token=token, demo=not INSTALLED)
+                        200,
+                        dict(
+                            snapshot(self.current),
+                            token=token,
+                            demo=not hub and not INSTALLED,
+                            hub=hub,
+                            root=str(self.current.folder.parent)
+                            if hub or INSTALLED
+                            else "",
+                        ),
                     )
                 if path == "/api/project":
-                    return self.reply(200, project())
+                    return self.reply(
+                        200,
+                        inspect_project(self.current.folder.parent)
+                        if hub
+                        else project(),
+                    )
                 if path.startswith("/media/"):
                     return self.stream(path[7:])
                 name = "index.html" if path == "/" else path[1:]
-                if name in WEB:
+                if name in WEB or (hub and name in ("games.html", "games.js")):
                     mime = (
                         "text/javascript"
                         if name.endswith(".js")
@@ -208,14 +263,25 @@ def handler(db, project, token, signature):
             if not self.allowed(True):
                 return
             try:
+                path = self.route()
+                library_action = (
+                    hub and not self.current and path in ("/api/connect", "/api/forget")
+                )
                 n = int(self.headers.get("Content-Length", 0))
                 if (
-                    self.path != "/api/review"
+                    (not library_action and (path != "/api/review" or not self.current))
                     or not 0 < n <= 65536
                     or self.headers.get_content_type() != "application/json"
                 ):
                     return self.reply(400, {"error": "Invalid request"})
                 q = json.loads(self.rfile.read(n))
+                if library_action:
+                    import games
+
+                    if path == "/api/connect":
+                        return self.reply(200, games.choose())
+                    games.forget(q["id"])
+                    return self.reply(200, {})
                 if not isinstance(q, dict) or q.get("action") not in (
                     "submit",
                     "decision",
@@ -228,8 +294,8 @@ def handler(db, project, token, signature):
                     q.get("rev") != 0 or q.get("data", {}).get("stage") != "plan"
                 ):
                     raise ValueError("Use the project CLI to submit a build")
-                db.act(q)
-                return self.reply(200, snapshot(db))
+                self.current.act(q)
+                return self.reply(200, snapshot(self.current))
             except Conflict as exc:
                 self.reply(409, {"error": str(exc)})
             except (ValueError, TypeError, KeyError, OSError, AttributeError) as exc:
@@ -238,14 +304,18 @@ def handler(db, project, token, signature):
     return Handler
 
 
-def serve(db, port, launch):
-    signature = hashlib.sha256(str(db.path).encode()).hexdigest()
+def serve(db, port, launch, focus=""):
+    import games
+
+    hub = db is None
+    signature = hashlib.sha256(str(games.HOME if hub else db.path).encode()).hexdigest()
     url = "http://127.0.0.1:" + str(port) + "/"
+    suffix = f"g/{focus}/" if focus else ""
     try:
         server = ThreadingHTTPServer(
             ("127.0.0.1", port),
             handler(
-                db, lambda: inspect_project(ROOT), secrets.token_hex(24), signature
+                db, lambda: inspect_project(ROOT), secrets.token_hex(24), signature, hub
             ),
         )
     except OSError:
@@ -255,11 +325,12 @@ def serve(db, port, launch):
                     raise ValueError
         except (KeyError, OSError, ValueError):
             raise ValueError("Port busy. Choose another using --port.")
+        url += suffix
         print("Already running", url)
         if launch:
             webbrowser.open(url)
         return
-    url = "http://127.0.0.1:" + str(server.server_port) + "/"
+    url = "http://127.0.0.1:" + str(server.server_port) + "/" + suffix
     with server:
         print("Leveldesk", url, "· Ctrl+C to stop", flush=True)
         if launch:
@@ -278,11 +349,20 @@ def cli():
             "attach", help="Install an independent copy into a game and open it"
         )
         add.add_argument("folder", type=Path)
-        add.add_argument(
-            "--agents", choices=["both", "codex", "claude", "none"], default="both"
-        )
+        add.add_argument("--agents", choices=["both", "codex", "claude", "none"])
         add.add_argument("--dry-run", action="store_true")
         add.add_argument("--no-open", action="store_true")
+        add.add_argument(
+            "--no-desktop", action="store_true", help="Keep this install project-local"
+        )
+    import games
+
+    arg = cmds.add_parser("games", help="Start the local game library")
+    arg.add_argument("--no-open", action="store_true")
+    arg.add_argument("--port", type=int, default=games.PORT)
+    arg.add_argument("--focus", default="", help=argparse.SUPPRESS)
+    if not INSTALLED:
+        cmds.add_parser("launcher", help="Install or refresh the Desktop game library")
     for k in ["open", "serve"]:
         arg = cmds.add_parser(
             k,
@@ -292,6 +372,16 @@ def cli():
     for k in ["status", "feedback", "journey", "notes", "doctor", "scan"]:
         cmds.add_parser(k)
     cmds.add_parser("proof", help="Show the current project capture requirement")
+    arg = cmds.add_parser("handoff", help="See the agent queue or resume one task")
+    arg.add_argument("id", nargs="?")
+    arg = cmds.add_parser(
+        "checkpoint",
+        help="Leave progress for the next session without submitting a build",
+    )
+    arg.add_argument("id")
+    arg.add_argument("--rev", type=int, required=True)
+    for field in ["by", "done", "next"]:
+        arg.add_argument("--" + field, required=True)
     arg = cmds.add_parser("show")
     arg.add_argument("id")
     sub = cmds.add_parser(
@@ -334,10 +424,46 @@ def cli():
     )
     sub.add_argument("--addresses", type=int, nargs="+")
     args = p.parse_args()
+    if args.cmd == "launcher":
+        print(games.install())
+        return
+    if args.cmd == "games":
+        if not 0 <= args.port <= 65535:
+            raise ValueError("Choose a valid port")
+        if INSTALLED:
+            if not (games.RUNTIME / "managed.json").is_file():
+                raise ValueError(
+                    "Install the Desktop launcher first, or use open for this game."
+                )
+            games.register(ROOT)
+            return games.launch(
+                "--port", str(args.port), *(["--no-open"] if args.no_open else [])
+            )
+        if args.focus:
+            games.board(args.focus)
+        return serve(None, args.port, not args.no_open, args.focus)
     if args.cmd == "attach":
         from connect import connect
 
         connect(args.folder, args.dry_run, args.agents)
+        if not args.no_desktop:
+            if args.dry_run:
+                print(
+                    "Desktop launcher",
+                    games.DESKTOP / games.shortcut()[0],
+                    "and local library",
+                    games.HOME,
+                )
+            else:
+                try:
+                    games.register(args.folder)
+                    print("Game library", games.install())
+                except (ValueError, OSError) as e:
+                    print(
+                        "Game connected. Desktop setup needs attention:",
+                        e,
+                        file=sys.stderr,
+                    )
         if not args.dry_run and not args.no_open:
             import subprocess
 
@@ -354,6 +480,13 @@ def cli():
         port = getattr(args, "port", PORT)
         if not 0 <= port <= 65535:
             raise ValueError("Use a port from 0 to 65535")
+        if (
+            INSTALLED
+            and args.cmd != "serve"
+            and port == PORT
+            and games.registered(ROOT)
+        ):
+            return games.launch("--focus", games.key(ROOT))
         return serve(db, port, args.cmd != "serve")
     if args.cmd == "doctor":
         print(
@@ -378,7 +511,30 @@ def cli():
             )
         )
         return
+    if args.cmd == "handoff":
+        from handoff import brief
+
+        print(json.dumps(brief(data, args.id, db.folder), ensure_ascii=False, indent=2))
+        return
+    if args.cmd == "checkpoint":
+        item = db.act(
+            dict(
+                action="checkpoint",
+                id=args.id,
+                rev=args.rev,
+                by=args.by,
+                done=args.done,
+                next=args.next,
+            )
+        )
+        print(item["id"], "checkpoint saved · revision", item["rev"])
+        return
     if args.cmd == "submit":
+        current = next((c for c in cards if c["id"] == args.id), None)
+        if args.rev != (current["rev"] if current else 0):
+            raise Conflict(
+                "Card changed. Read handoff for this ID before recording again."
+            )
         q = vars(args).copy()
         for key in (
             "cmd",
@@ -412,7 +568,10 @@ def cli():
             item["rev"],
             "· proof needed" if item["blocked"] else "· pending review",
         )
-        print(f"http://127.0.0.1:{PORT}/#inbox/{item['id']}")
+        base = f"http://127.0.0.1:{PORT}/"
+        if INSTALLED and games.registered(ROOT):
+            base = f"http://127.0.0.1:{games.PORT}/g/{games.key(ROOT)}/"
+        print(f"{base}#inbox/{item['id']}")
         return
     if args.cmd == "show":
         one = next((c for c in cards if c["id"] == args.id), None)
@@ -430,7 +589,10 @@ def cli():
             )
         if args.cmd == "feedback":
             cards = [
-                c for c in cards if c["open"] or c["state"] == "changes" or c["blocked"]
+                c
+                for c in cards
+                if c["state"] != "discarded"
+                and (c["open"] or c["state"] == "changes" or c["blocked"])
             ]
         result = [{k: v for k, v in c.items() if k != "events"} for c in cards]
     print(json.dumps(result, indent=2, ensure_ascii=False))

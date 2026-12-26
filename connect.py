@@ -11,8 +11,10 @@ END = "<!-- leveldesk:end -->"
 GUIDE = f"""{START}
 ## Leveldesk
 
-For player-facing work use the leveldesk-review skill. Run `python3 .leveldesk/leveldesk.py status`
-and `python3 .leveldesk/leveldesk.py proof` before starting. For every visible build or fix,
+For player-facing work use the leveldesk-review skill. Start with `python3 .leveldesk/leveldesk.py handoff`.
+Read `handoff ID` for the requested card's current revision, notes, proof, dependencies and progress.
+Before switching agents mid-task, save `checkpoint ID --rev N --by NAME --done TEXT --next TEXT`
+with that CLI. It records progress without submitting a build or answering feedback. For every visible build or fix,
 capture fresh gameplay automatically in the selected format. Submit on the same ID with checks
 and a description. Use --url for a local browser replay, --frames for engine PNG sequences,
 or --media for engine recordings. If blocked, report why with --blocked. Never switch modes,
@@ -36,7 +38,7 @@ def block(old):
     return old.split(START)[0] + GUIDE + old.split(END)[1]
 
 
-def connect(root, dry=False, agents="both"):
+def connect(root, dry=False, agents=None):
     root = Path(root).resolve(strict=True)
     if (
         not root.is_dir()
@@ -68,6 +70,10 @@ def connect(root, dry=False, agents="both"):
     previous = (
         json.loads(manifest.read_text(encoding="utf8")) if manifest.exists() else {}
     )
+    if agents is None:
+        agents = previous.get("agents", "both")
+    if agents not in ("both", "codex", "claude", "none"):
+        raise ValueError("Unknown agent selection")
     if previous and (not board.exists() or previous.get("agents") != agents):
         raise ValueError("Keep the existing agent selection and board when refreshing")
     if previous:
@@ -90,6 +96,8 @@ def connect(root, dry=False, agents="both"):
     for name in [
         "leveldesk.py",
         "desk.py",
+        "handoff.py",
+        "games.py",
         "capture.py",
         "record.cjs",
         "GUIDE.md",

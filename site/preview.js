@@ -59,6 +59,24 @@
       item.updated = at
       if (state) item.state = state
       if (note) item.open.push({ ...event, number: item.rev })
+      if (
+        state === 'discarded' ||
+        (state === 'approved' && item.stage === 'built')
+      )
+        item.checkpoint = null
+      item.handoff =
+        item.state === 'discarded'
+          ? null
+          : item.checkpoint
+            ? 'resume'
+            : item.state === 'changes' ||
+                item.open.some((e) => e.state === 'changes')
+              ? 'edits'
+              : item.open.length
+                ? 'note'
+                : item.stage === 'plan' && item.state === 'approved'
+                  ? 'approved idea'
+                  : null
     }
     board.draft = board.cards
       .filter(

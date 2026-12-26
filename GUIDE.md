@@ -15,6 +15,27 @@ Run commands from your game folder. Use `py -3` on Windows if needed.
 | Scan file names and recent Git commits | `python3 .leveldesk/leveldesk.py scan` |
 | List submission options | `python3 .leveldesk/leveldesk.py submit --help` |
 
+## Game library
+
+A normal install creates **Leveldesk Games** on the Desktop. Double-click the launcher on Mac or Windows. It starts the local library or opens the running one. On Linux run `sh "$HOME/Desktop/Leveldesk Games.sh"` or `python3 .leveldesk/leveldesk.py games`. The default address is http://127.0.0.1:8644/. Keep the terminal open. Use Ctrl+C to stop. To install the launcher without registering a game, run `python3 leveldesk.pyz --launcher`.
+
+- **Connect game** on Mac or Windows prompts for a trusted project folder, installs or refreshes its board and project skills, then opens it. A new game gets both agent integrations. For a custom selection, preview, or Linux installation use the installer from the project folder. Use `--no-desktop` to skip library registration and the shortcut.
+- **Open board** selects the exact folder. **My games** goes back. The game list refreshes while open. Games with identical names are separate. **Remove** only forgets a local listing. To reconnect a moved game, choose its new folder. Same-disk moves are recognized by folder identity when available.
+- The local registry at `~/.leveldesk/games.json` holds paths and filesystem identifiers. The shared launcher at `~/.leveldesk/launcher/` serves the boards from one loopback address. Each project keeps its own skills, board and evidence. No game code runs on opening a board. Anyone with local access can read the boards. Keep private paths out of public screenshots and only share copied prompts with trusted agents.
+- For an update, stop the launcher and rerun the latest installer or its `--launcher` option. Reconnect each game to update its local skills. The launcher never downloads code in the background. A shortcut collision leaves the other file intact. To remove the launcher, stop it and remove only its shortcut, managed runtime and registry. Removing an individual game's files is a separate action.
+
+## Hand off an unfinished change
+
+Use **Copy agent prompt** in the library for an overview or **Agent handoff → Copy agent brief** on one task. The prompt points to a local folder. The assistant needs access to that directory. Use one designated game board across working folders. Independent clones and machines do not sync. The queue groups checkpoints, edits, missing proof, notes and approved ideas. A request to read a note does not authorize implementation.
+
+```sh
+python3 .leveldesk/leveldesk.py handoff
+python3 .leveldesk/leveldesk.py handoff jump
+python3 .leveldesk/leveldesk.py checkpoint jump --rev 2 --by Codex --done "Timing fixed. Keyboard passed." --next "Verify gamepad and capture the landing."
+```
+
+Use the actual ID and current rev. Checkpoints preserve feedback and review state. Each adds one event and stays in history. The next submission clears the active checkpoint. Refresh with `handoff ID` after a conflicting edit. Feedback points to the original recording even after a different build is submitted. Only the owner decides what gets approved.
+
 ## First review
 
 Add an idea in the browser, or ask your agent to use the project’s Leveldesk instructions. Copy agent brief gives you a prompt for one item. An idea can be approved before it is built. A new submission moves the card to the top of Review inbox. Human decisions move it to All changes, where it can be reopened. Request edits sends it to Feedback. Note preserves its current state. Pause video or audio and attach a time to a note. You can replay the exact version from history.

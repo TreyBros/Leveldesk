@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>My games · Leveldesk</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="games.js"></script>
+  </head>
+  <body class="hub">
+    <main>
+      <header>
+        <a class="logo" href="./"><img src="mark.svg" alt="" />Leveldesk</a
+        ><small id="version"></small>
+      </header>
+      <section class="hub-head">
+        <div>
+          <span class="eyebrow">Local library</span>
+          <h1>My games</h1>
+          <p>Pick up a review or hand off work to your coding agent.</p>
+        </div>
+        <button class="primary" id="add">＋ Connect game</button>
+      </section>
+      <p id="error" class="missing" role="alert"></p>
+      <div class="spread" id="controls">
+        <strong id="total"></strong
+        ><input
+          type="search"
+          id="find"
+          placeholder="Find by game or folder"
+          aria-label="Search games"
+        />
+      </div>
+      <div id="games"></div>
+      <footer>
+        <small>Boards and recordings stay in each game folder.</small>
+        <a
+          href="https://github.com/TreyBros/Leveldesk#install"
+          target="_blank"
+          rel="noopener"
+          >Setup guide ↗</a
+        >
+      </footer>
+      <dialog>
+        <form method="dialog" class="stack">
+          <h2></h2>
+          <p></p>
+          <div class="row">
+            <button value="cancel">Cancel</button
+            ><button value="confirm" class="primary"></button>
+          </div>
+        </form>
+      </dialog>
+      <div id="alert" role="status" hidden></div>
+    </main>
+  </body>
+</html>

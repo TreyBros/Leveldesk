@@ -110,6 +110,10 @@ def import_media(folder, src):
     name = sha(src) + ext
     target = asset(folder, name)
     target.parent.mkdir(exist_ok=True)
+    if target.exists() and sha(target) != name.split(".")[0]:
+        raise ValueError(
+            "Stored proof was modified. Restore the original file before continuing."
+        )
     if not target.exists():
         with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as tmp:
             stage = Path(tmp.name)
@@ -131,23 +135,34 @@ def view(item):
     events = item["events"]
     latest = newest(item)
     state = "pending"
+    checkpoint = None
     answered = set()
     for n, e in enumerate(events, 1):
         if e["kind"] == "submit":
             state = "pending"
             answered.update(e["addresses"])
+            checkpoint = None
+        elif e["kind"] == "checkpoint":
+            checkpoint = e
         elif e["kind"] == "decision":
             state = e["state"]
+            if state == "discarded" or (
+                state == "approved" and latest["data"]["stage"] == "built"
+            ):
+                checkpoint = None
     notes = [
         dict(e, number=n)
         for n, e in enumerate(events, 1)
-        if e.get("note") and e["kind"] != "submit" and n not in answered
+        if e.get("note")
+        and (e["kind"] == "note" or e.get("state") == "changes")
+        and n not in answered
     ]
     return dict(
         latest["data"],
         id=item["id"],
         rev=len(events),
         state=state,
+        checkpoint=checkpoint,
         proof=latest.get("proof"),
         blocked=latest.get("blocked", ""),
         open=notes,
@@ -299,6 +314,8 @@ class Desk:
             if old and not event["note"]:
                 raise ValueError("Describe what changed in this revision")
             fields = {**(newest(item)["data"] if old else FIELDS), **patch}
+            # Results only apply to the take that was actually tested.
+            fields["checks"] = patch.get("checks", "")
             for k, default in FIELDS.items():
                 if isinstance(default, str):
                     fields[k] = text(fields[k], 120 if k in ("title", "area") else 4000)
@@ -331,6 +348,16 @@ class Desk:
             event.update(
                 version=old["version"] + 1 if old else 1, data=fields, addresses=replies
             )
+        elif action == "checkpoint":
+            if old["state"] == "discarded":
+                raise ValueError("Discarded work must be reopened by the owner")
+            fields = {
+                key: text(q[key], 80 if key == "by" else 2000)
+                for key in ("by", "done", "next")
+            }
+            if not all(fields.values()):
+                raise ValueError("Specify who worked, what is done and the next step")
+            event.update(version=old["version"], **fields)
         elif action in ("decision", "note"):
             if action == "decision":
                 state = q["state"]
@@ -338,6 +365,13 @@ class Desk:
                     raise ValueError("Unknown decision")
                 if state == "approved" and old["blocked"]:
                     raise ValueError("Submit fresh proof before approval")
+                if state == "approved" and old["stage"] == "built" and old["proof"]:
+                    name = old["media"]
+                    path = asset(self.folder, name)
+                    if not path.is_file() or sha(path) != name.split(".")[0]:
+                        raise ValueError(
+                            "Recording missing or changed. Restore the original or submit fresh proof."
+                        )
                 event.update(state=state)
             if (action == "note" or q.get("state") == "changes") and not event["note"]:
                 raise ValueError("Add feedback so the developer knows what to change")

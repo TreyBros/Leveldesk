@@ -20,6 +20,7 @@ let server, chrome
       'attach',
       tmp,
       '--no-open',
+      '--no-desktop',
     ])
     assert.equal(JSON.parse(cli('scan')).engine, 'Unreal')
     server = spawn(python, [exe, 'serve', '--port', '0'])

@@ -11,6 +11,8 @@ def build(dest):
     runtime = [
         "leveldesk.py",
         "desk.py",
+        "handoff.py",
+        "games.py",
         "capture.py",
         "record.cjs",
         "connect.py",
@@ -22,6 +24,8 @@ def build(dest):
         "web/app.js",
         "web/style.css",
         "web/mark.svg",
+        "web/games.html",
+        "web/games.js",
     ]
     files = {name: ROOT / name for name in runtime}
     for name in ["review", "journey", "release"]:

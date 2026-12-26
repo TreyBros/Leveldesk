@@ -6,44 +6,16 @@ import tempfile
 import zipfile
 
 
-def pick():
-    if sys.platform == "darwin":
-        answer = subprocess.run(
-            [
-                "osascript",
-                "-e",
-                'POSIX path of (choose folder with prompt "Connect a game to Leveldesk")',
-            ],
-            capture_output=True,
-            text=True,
-        )
-        return answer.stdout.strip()
-    if sys.platform == "win32":
-        answer = subprocess.run(
-            [
-                "powershell.exe",
-                "-NoProfile",
-                "-STA",
-                "-Command",
-                "Add-Type -AssemblyName System.Windows.Forms\n"
-                "$f = New-Object System.Windows.Forms.FolderBrowserDialog\n"
-                "$f.Description = 'Connect a game to Leveldesk'\n"
-                "if ($f.ShowDialog() -eq 'OK') { $f.SelectedPath }",
-            ],
-            capture_output=True,
-            text=True,
-        )
-        return answer.stdout.strip()
-    return input("Path to your game folder (blank to cancel): ").strip()
-
-
 def main():
     args = sys.argv[1:]
     if not args:
+        from games import pick
+
         folder = pick()
         if not folder:
             return 0
         args = [folder]
+    launcher = args == ["--launcher"]
     with tempfile.TemporaryDirectory(prefix="leveldesk-") as tmp:
         with zipfile.ZipFile(sys.argv[0]) as kit:
             kit.extractall(tmp)
@@ -54,8 +26,7 @@ def main():
                 "-c",
                 "import runpy,sys;sys.path.insert(0,sys.argv.pop(1));runpy.run_module('leveldesk',run_name='__main__')",
                 tmp,
-                "attach",
-                *args,
+                *(["launcher"] if launcher else ["attach", *args]),
             ]
         )
 
